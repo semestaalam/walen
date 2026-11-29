@@ -1,5 +1,4 @@
-﻿
-const CACHE_NAME = "walen-cache-v1";
+const CACHE_NAME = "walen-cache-v2";
 
 const APP_FILES = [
   "/",
@@ -28,7 +27,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("walen-cache-") && key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )
