@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head><style>
 @font-face {
@@ -31,7 +31,45 @@
   position: fixed;
   z-index: 2147483647;
 }
-</style><script data-metaai-safe-area-runtime>// (c) Meta Platforms, Inc. and affiliates. Confidential and proprietary.
+</style><script>
+(() => {
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbz5bks0jxHDRKzXVQeaH4tb0NV3p-kUF2GuH51vmKS5AhVd-zrU6IZICN_07RxD5Vs/exec";
+  const origFetch = window.fetch.bind(window);
+
+  function getWarungSlug() {
+    const seg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "default";
+    return seg.replace(/--+$/, "");
+  }
+
+  window.fetch = async (input, init = {}) => {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = (init.method || (typeof input === "object" && input.method) || "GET").toUpperCase();
+
+    if (url.includes("/actions") && method === "POST") {
+      let parsedBody = {};
+      try {
+        parsedBody = typeof init.body === "string" ? JSON.parse(init.body) : (init.body || {});
+      } catch (_) {
+        parsedBody = { rawBody: init.body || "" };
+      }
+
+      const payload = {
+        ...parsedBody,
+        warungSlug: parsedBody.warungSlug || parsedBody.warung || getWarungSlug(),
+        pagePath: window.location.pathname
+      };
+
+      return origFetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    return origFetch(input, init);
+  };
+})();
+</script><script data-metaai-safe-area-runtime>// (c) Meta Platforms, Inc. and affiliates. Confidential and proprietary.
 
 (() => {
   const params = new URLSearchParams(window.location.search);
